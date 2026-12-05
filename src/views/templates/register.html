@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h2>Create student account</h2>
+<form method="post">
+{% for k, label, typ in [("full_name","Full name","text"),("email","Institution email","text"),("student_number","Student number","text"),("password","Password","password"),("confirm","Confirm password","password")] %}
+<label>{{ label }} <input name="{{ k }}" type="{{ typ }}" value="{{ f.get(k,'') if typ != 'password' else '' }}"></label>
+{% if errors.get(k) %}<small class="err">{{ errors[k] }}</small>{% endif %}{% endfor %}
+<button>Register</button></form>{% endblock %}
