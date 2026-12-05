@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<h2>{{ quiz.title }} <small>({{ quiz.status }})</small></h2>
+<p>{{ quiz.time_limit_minutes }} min, {{ quiz.max_attempts }} attempts, {{ quiz.opens_at }} to {{ quiz.closes_at }} (server time, UTC). Total points: {{ total }}</p>
+<table><tr><th>#</th><th>Question</th><th>Points</th><th></th></tr>
+{% for qq in quiz.quiz_questions %}<tr><td>{{ qq.position }}</td><td>{{ qq.question.text }}</td><td>{{ qq.points }}</td>
+<td>{% if quiz.status == 'Draft' %}<form method="post" action="{{ url_for('instr.remove_from_quiz', qid=quiz.quiz_id, question_id=qq.question_id) }}"><button>Remove</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4">No questions yet. Add some from your bank.</td></tr>{% endfor %}</table>
+{% if quiz.status == 'Draft' %}
+<form method="post" action="{{ url_for('instr.add_to_quiz', qid=quiz.quiz_id) }}" class="row">
+<select name="question_id">{% for q in available %}<option value="{{ q.question_id }}">{{ q.text[:60] }} ({{ q.default_points }})</option>{% endfor %}</select>
+<input name="points" placeholder="Points (default)"><input name="position" placeholder="Position"><button>Add question</button></form>
+<form method="post" action="{{ url_for('instr.publish', qid=quiz.quiz_id) }}"><button>Publish quiz</button></form>{% endif %}
+<p><a href="{{ url_for('instr.dashboard') }}">Back to dashboard</a></p>{% endblock %}
