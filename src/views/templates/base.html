@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OQAS</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<nav><b>OQAS</b>{% if g.user %}<a href="{{ url_for('auth.home') }}">Home</a><span>{{ g.user.full_name }} ({{ g.user.role }})</span><a href="{{ url_for('auth.logout') }}">Log out</a>{% endif %}</nav>
+<main>{% for m in get_flashed_messages() %}<p class="flash">{{ m }}</p>{% endfor %}{% block body %}{% endblock %}</main></body></html>
