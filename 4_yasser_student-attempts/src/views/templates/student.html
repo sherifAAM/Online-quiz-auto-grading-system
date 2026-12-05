@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<h2>My quizzes</h2>
+{% for r in rows %}{% set q = r.quiz %}<section><h3>{{ q.title }} <small>{{ r.status }}</small></h3>
+<p>{{ q.course.code }}, {{ q.time_limit_minutes }} min, attempts {{ r.atts|length }}/{{ q.max_attempts }}, opens {{ q.opens_at }}, closes {{ q.closes_at }} (UTC){% if r.best is not none %}, best {{ r.best }}%{% endif %}</p>
+{% if r.status == 'Open' or r.inprog %}<form method="post" action="{{ url_for('student.start', qid=q.quiz_id) }}"><button>{{ 'Resume' if r.inprog else 'Start' }}</button></form>{% endif %}
+{% for a in r.atts if a.status != 'InProgress' %}<a href="{{ url_for('student.result', aid=a.attempt_id) }}">Attempt {{ a.attempt_number }} result</a> {% endfor %}</section>
+{% else %}<p>No quizzes yet. Enroll in a course with the key from your instructor.</p>{% endfor %}
+<h3>Enroll in a course</h3><form method="post" action="{{ url_for('student.enroll') }}" class="row"><input name="key" placeholder="Enrollment key"><button>Enroll</button></form>
+{% endblock %}

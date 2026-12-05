@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}
+<h2>{{ a.quiz.title }}, attempt {{ a.attempt_number }}</h2>
+{% if visible %}<p>Score {{ r.total_score }}, {{ r.percentage }}%, <b>{{ 'PASSED' if r.passed else 'FAILED' }}</b>{% if a.submission_type == 'Automatic' %} (auto-submitted){% endif %}</p>
+{% else %}<p>Results are pending. They are released under this quiz's release policy ({{ a.quiz.release_policy }}).</p>{% endif %}
+<a href="{{ url_for('student.dashboard') }}">Back to my quizzes</a>{% endblock %}
