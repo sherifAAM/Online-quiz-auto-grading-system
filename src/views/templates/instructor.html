@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block body %}
+<h2>Courses</h2>
+<table><tr><th>Code</th><th>Title</th><th>Enrollment key</th><th>Status</th><th></th></tr>
+{% for c in courses %}<tr><td>{{ c.code }}</td><td>{{ c.title }}</td><td>{{ c.enrollment_key }}</td><td>{{ c.status }}</td>
+<td>{% if c.status == 'Active' %}<form method="post" action="{{ url_for('instr.archive_course', cid=c.course_id) }}"><button>Archive</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">No courses yet. Create one below.</td></tr>{% endfor %}</table>
+<form method="post" action="{{ url_for('instr.add_course') }}" class="row"><input name="code" placeholder="Code"><input name="title" placeholder="Title"><button>Create course</button></form>
+
+<h2>Questions</h2>
+<table><tr><th>Type</th><th>Text</th><th>Points</th></tr>
+{% for q in questions %}<tr><td>{{ q.type }}</td><td>{{ q.text }}</td><td>{{ q.default_points }}</td></tr>{% else %}<tr><td colspan="3">No questions yet.</td></tr>{% endfor %}</table>
+<form method="post" action="{{ url_for('instr.add_question') }}">
+<label>Type <select name="type"><option>SingleChoice</option><option>MultipleSelect</option><option>TrueFalse</option><option>ShortAnswer</option></select></label>
+<label>Question text <textarea name="text"></textarea></label><label>Points <input name="points" value="1"></label>
+<label>Options or accepted answers, one per line <textarea name="options"></textarea></label>
+<label>Correct: option numbers (1,3), or True/False. Ignored for short answer. <input name="correct"></label>
+<label>Explanation (optional) <input name="explanation"></label><button>Add question</button></form>
+
+<h2>Quizzes</h2>
+<table><tr><th>Title</th><th>Course</th><th>Status</th><th></th></tr>
+{% for z in quizzes %}<tr><td>{{ z.title }}</td><td>{{ z.course.code }}</td><td>{{ z.status }}</td><td><a href="{{ url_for('instr.edit_quiz', qid=z.quiz_id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="4">No quizzes yet.</td></tr>{% endfor %}</table>
+<form method="post" action="{{ url_for('instr.add_quiz') }}">
+<label>Course <select name="course_id">{% for c in courses if c.status == 'Active' %}<option value="{{ c.course_id }}">{{ c.code }}</option>{% endfor %}</select></label>
+<label>Title <input name="title"></label><label>Instructions <textarea name="instructions"></textarea></label>
+<label>Time limit (minutes, 1-300) <input name="time_limit" value="30"></label><label>Max attempts (1-10) <input name="max_attempts" value="1"></label>
+<label>Opens <input type="datetime-local" name="opens_at"></label><label>Closes <input type="datetime-local" name="closes_at"></label>
+<label>Pass mark % <input name="pass_mark" value="50"></label>
+<label>Release policy <select name="release_policy"><option>Immediate</option><option>AfterClose</option><option>Manual</option></select></label>
+<label><input type="checkbox" name="shuffle"> Shuffle questions</label><button>Create draft quiz</button></form>
+{% endblock %}
