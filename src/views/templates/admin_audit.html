@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}<h2>Audit log</h2>
+<form method="get" class="row"><input type="date" name="date_from" value="{{ args.get('date_from','') }}"><input type="date" name="date_to" value="{{ args.get('date_to','') }}"><input name="user" placeholder="User email" value="{{ args.get('user','') }}">
+<select name="action"><option value="">Any action</option>{% for a in actions %}<option {{ 'selected' if args.get('action') == a }}>{{ a }}</option>{% endfor %}</select><label><input type="checkbox" name="report" value="1" {{ 'checked' if report }}> Activity report</label><button>Filter</button></form>
+{% if report %}<section><b>Activity report</b><p>Logins: {{ report.logins }}, active users: {{ report.active }}, quizzes published: {{ report.published }}</p>
+<p>Attempts per day: {% for d, n in report.per_day %}{{ d }}: {{ n }}; {% else %}none{% endfor %}</p></section>{% endif %}
+<table><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Target</th><th>Details</th></tr>
+{% for e, u in entries %}<tr><td>{{ e.timestamp }}</td><td>{{ u.email if u else '-' }}</td><td>{{ e.action }}</td><td>{{ e.target_type or '' }} {{ e.target_id or '' }}</td><td>{{ e.details or '' }}</td></tr>
+{% else %}<tr><td colspan="5">No matching entries.</td></tr>{% endfor %}</table>{% endblock %}

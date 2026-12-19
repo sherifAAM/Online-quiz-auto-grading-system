@@ -11,7 +11,7 @@ EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 @bp.route("/")
 def home():
     if not g.user: return redirect(url_for("auth.login"))
-    dest = {"Student": "student.dashboard", "Instructor": "instr.dashboard"}.get(g.user.role)
+    dest = {"Student": "student.dashboard", "Instructor": "instr.dashboard", "Administrator": "admin.users"}.get(g.user.role)
     return redirect(url_for(dest)) if dest else render_template("message.html", msg="Administrator pages arrive in the final phase (FR-04, FR-22).")
 
 @bp.route("/register", methods=["GET", "POST"])  # FR-01
@@ -50,6 +50,7 @@ def login():
             u.failed_logins, u.locked_until, u.last_login_at = 0, None, now()
             session.clear(); session.permanent = True; session["uid"] = u.user_id
             audit.record("LOGIN", u.user_id, "session"); db.session.commit()
+            if u.must_change_password: return redirect(url_for("auth.change_password"))
             return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("auth.home"))
         else:
             if u:
@@ -65,3 +66,18 @@ def login():
 def logout():
     session.clear()
     return redirect(url_for("auth.login"))
+
+@bp.route("/change-password", methods=["GET", "POST"])  # forced after an admin password reset (FR-04)
+def change_password():
+    if not g.user: return redirect(url_for("auth.login"))
+    error = None
+    if request.method == "POST":
+        pw = request.form.get("password", "")
+        if len(pw) < 8 or not re.search(r"[A-Za-z]", pw) or not re.search(r"\d", pw):
+            error = "Password needs 8+ characters with at least one letter and one digit."
+        elif pw != request.form.get("confirm", ""): error = "Passwords do not match."
+        else:
+            g.user.password_hash, g.user.must_change_password = generate_password_hash(pw), False
+            audit.record("PASSWORD_CHANGED", g.user.user_id, "user", g.user.user_id); db.session.commit()
+            return redirect(url_for("auth.home"))
+    return render_template("change_password.html", error=error)
