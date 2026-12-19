@@ -16,6 +16,7 @@ class User(db.Model):
     status = C(S(10), nullable=False, default="Active")
     student_number = C(S(20)); department = C(S(80))
     failed_logins = C(I, nullable=False, default=0)
+    must_change_password = C(db.Boolean, nullable=False, default=False)
     locked_until = C(D); created_at = C(D, nullable=False, default=now); last_login_at = C(D)
     def is_locked(self): return bool(self.locked_until and self.locked_until > now())
 
@@ -115,6 +116,7 @@ class Result(db.Model):
     total_score = C(N(7, 2), nullable=False); percentage = C(N(5, 2), nullable=False)
     passed = C(db.Boolean, nullable=False); grading_status = C(S(10), nullable=False)
     graded_at = C(D, nullable=False); released_at = C(D)
+    released_manually = C(db.Boolean, nullable=False, default=False)
 
 class AuditLog(db.Model):
     __tablename__ = "audit_log"
