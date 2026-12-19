@@ -4,3 +4,6 @@ main{max-width:860px;margin:1rem auto;padding:0 1rem}form{display:grid;gap:.5rem
 input,select,textarea,button{font:inherit;padding:.4rem;max-width:100%}button{cursor:pointer}table{border-collapse:collapse;width:100%;background:#fff;display:block;overflow-x:auto}
 td,th{border:1px solid #d5d9e0;padding:.35rem .6rem;text-align:left}section,fieldset{background:#fff;border:1px solid #d5d9e0;padding:.6rem 1rem;margin:.8rem 0}
 .flash{background:#fff3cd;padding:.5rem;border-left:4px solid #e0a800}.err{color:#b00020}.opt{display:block}
+#nav a{display:inline-block;min-width:1.8rem;text-align:center;border:1px solid #9aa3b2;margin:0 .2rem .3rem 0;padding:.1rem .3rem;text-decoration:none;background:#fff}
+#nav a.answered{background:#cfe3ff}#nav a.flagged{outline:2px solid #e0a800}.muted{color:#667}section.ok{border-left:4px solid #3a9a4f}section.bad{border-left:4px solid #c0392b}
+.bar{background:#3b6fd4;width:100%}.hist{display:flex;align-items:flex-end;gap:.4rem;height:160px;border-bottom:1px solid #999;margin:1rem 0}.hist div{flex:1;text-align:center;font-size:.8rem}

@@ -8,5 +8,6 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     GRACE_SECONDS = 10
+    SCHEDULER_ENABLED = os.environ.get("SCHEDULER_ENABLED", "1") == "1"
     MAX_FAILED = 5
     LOCK_MINUTES = 15
