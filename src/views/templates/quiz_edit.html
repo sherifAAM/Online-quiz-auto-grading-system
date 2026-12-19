@@ -1,13 +1,20 @@
 {% extends "base.html" %}{% block body %}
 <h2>{{ quiz.title }} <small>({{ quiz.status }})</small></h2>
-<p>{{ quiz.time_limit_minutes }} min, {{ quiz.max_attempts }} attempts, {{ quiz.opens_at }} to {{ quiz.closes_at }} (server time, UTC). Total points: {{ total }}</p>
+<p>{{ quiz.time_limit_minutes }} min, {{ quiz.max_attempts }} attempts, opens <time class="lt" datetime="{{ quiz.opens_at.isoformat() }}Z">{{ quiz.opens_at }} UTC</time>,
+closes <time class="lt" datetime="{{ quiz.closes_at.isoformat() }}Z">{{ quiz.closes_at }} UTC</time>. Release policy: {{ quiz.release_policy }}. Total points: {{ total }}</p>
+<p><a href="{{ url_for('instr.preview', qid=quiz.quiz_id) }}">Preview</a> | <a href="{{ url_for('report.grades', qid=quiz.quiz_id) }}">Grades</a> | <a href="{{ url_for('report.distribution', qid=quiz.quiz_id) }}">Distribution</a></p>
 <table><tr><th>#</th><th>Question</th><th>Points</th><th></th></tr>
-{% for qq in quiz.quiz_questions %}<tr><td>{{ qq.position }}</td><td>{{ qq.question.text }}</td><td>{{ qq.points }}</td>
-<td>{% if quiz.status == 'Draft' %}<form method="post" action="{{ url_for('instr.remove_from_quiz', qid=quiz.quiz_id, question_id=qq.question_id) }}"><button>Remove</button></form>{% endif %}</td></tr>
+{% for qq in quiz.quiz_questions %}<tr><td>{{ qq.position }}</td><td>{{ qq.question.text }}</td><td>{{ qq.points }}</td><td>
+{% if quiz.status == 'Draft' %}<form method="post" action="{{ url_for('instr.remove_from_quiz', qid=quiz.quiz_id, question_id=qq.question_id) }}"><button>Remove</button></form>
+{% else %}<a href="{{ url_for('regrade.key', qid=quiz.quiz_id, question_id=qq.question_id) }}">Correct answer key</a>{% endif %}</td></tr>
 {% else %}<tr><td colspan="4">No questions yet. Add some from your bank.</td></tr>{% endfor %}</table>
 {% if quiz.status == 'Draft' %}
-<form method="post" action="{{ url_for('instr.add_to_quiz', qid=quiz.quiz_id) }}" class="row">
-<select name="question_id">{% for q in available %}<option value="{{ q.question_id }}">{{ q.text[:60] }} ({{ q.default_points }})</option>{% endfor %}</select>
+<form method="post" action="{{ url_for('instr.add_to_quiz', qid=quiz.quiz_id) }}" class="row"><select name="question_id">{% for q in available %}<option value="{{ q.question_id }}">{{ q.text[:60] }} ({{ q.default_points }})</option>{% endfor %}</select>
 <input name="points" placeholder="Points (default)"><input name="position" placeholder="Position"><button>Add question</button></form>
-<form method="post" action="{{ url_for('instr.publish', qid=quiz.quiz_id) }}"><button>Publish quiz</button></form>{% endif %}
+<form method="post" action="{{ url_for('instr.publish', qid=quiz.quiz_id) }}"><button>Publish quiz</button></form>
+{% else %}
+{% if not has_attempts %}<form method="post" action="{{ url_for('instr.unpublish', qid=quiz.quiz_id) }}"><button>Unpublish</button></form>{% endif %}
+<form method="post" action="{{ url_for('instr.extend', qid=quiz.quiz_id) }}" class="row utc"><label>Extend closing time <input type="datetime-local" name="closes_at"></label><button>Extend</button></form>
+<form method="post" action="{{ url_for('instr.policy', qid=quiz.quiz_id) }}" class="row"><select name="release_policy">{% for p in ['Immediate','AfterClose','Manual'] %}<option {{ 'selected' if quiz.release_policy == p }}>{{ p }}</option>{% endfor %}</select><button>Change release policy</button></form>
+<form method="post" action="{{ url_for('instr.release', qid=quiz.quiz_id) }}"><button>Release results now</button></form>{% endif %}
 <p><a href="{{ url_for('instr.dashboard') }}">Back to dashboard</a></p>{% endblock %}
