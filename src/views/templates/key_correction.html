@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}<h2>Correct answer key</h2><p><b>{{ q.text }}</b> ({{ quiz.title }})</p>
+{% if step == 'edit' %}<form method="post">
+{% if q.type == 'ShortAnswer' %}<label>Accepted answers, one per line <textarea name="accepted">{% for o in q.options %}{{ o.text }}
+{% endfor %}</textarea></label>
+{% else %}{% for o in q.options %}<label class="opt"><input type="{{ 'checkbox' if q.type == 'MultipleSelect' else 'radio' }}" name="correct" value="{{ o.option_id }}" {{ 'checked' if o.is_correct }}> {{ o.text }}</label>{% endfor %}{% endif %}
+<label>Points in this quiz <input name="points" value="{{ qq.points }}"></label><button>Preview change</button></form>
+{% else %}<p>This change will regrade <b>{{ n }}</b> attempt(s). The question wording cannot be changed here.</p>
+<form method="post"><input type="hidden" name="confirm" value="1"><input type="hidden" name="points" value="{{ points }}">
+{% for c in correct %}<input type="hidden" name="correct" value="{{ c }}">{% endfor %}<input type="hidden" name="accepted" value="{{ accepted|join('\n') }}">
+<button>Confirm and regrade</button> <a href="{{ url_for('regrade.key', qid=quiz.quiz_id, question_id=q.question_id) }}">Cancel</a></form>{% endif %}{% endblock %}
