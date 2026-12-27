@@ -1,0 +1,5 @@
+<label>Type <select name="type">{% for t in ['SingleChoice','MultipleSelect','TrueFalse','ShortAnswer'] %}<option {{ 'selected' if qv.get('type') == t }}>{{ t }}</option>{% endfor %}</select></label>
+<label>Question text <textarea name="text">{{ qv.get('text','') }}</textarea></label><label>Points <input name="points" value="{{ qv.get('points','1') }}"></label>
+<label>Options or accepted answers, one per line <textarea name="options">{{ qv.get('options','') }}</textarea></label>
+<label>Correct: option numbers (1,3), or True/False. Ignored for short answer. <input name="correct" value="{{ qv.get('correct','') }}"></label>
+<label>Tags <input name="tags" value="{{ qv.get('tags','') }}"></label><label>Explanation (optional) <input name="explanation" value="{{ qv.get('explanation','') }}"></label>
