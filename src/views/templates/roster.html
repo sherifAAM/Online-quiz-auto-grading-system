@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<h2>Roster: {{ course.code }}</h2>
+<table><tr><th>Student</th><th>Number</th><th>Status</th><th></th></tr>
+{% for e, u in rows %}<tr><td>{{ u.full_name }}</td><td>{{ u.student_number }}</td><td>{{ e.status }}</td>
+<td>{% if e.status == 'Active' %}<form method="post" action="{{ url_for('instr.remove_student', cid=course.course_id, eid=e.enrollment_id) }}"><button>Remove</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4">No students enrolled yet.</td></tr>{% endfor %}</table><p><a href="{{ url_for('instr.dashboard') }}">Back</a></p>{% endblock %}
