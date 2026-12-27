@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block body %}
+<h2>Question banks</h2>
+<table><tr><th>Bank</th><th>Rename</th><th></th></tr>
+{% for b in banks %}<tr><td>{{ b.name }}</td><td><form method="post" action="{{ url_for('instr.rename_bank', bid=b.bank_id) }}" class="row"><input name="name" value="{{ b.name }}"><button>Rename</button></form></td>
+<td><form method="post" action="{{ url_for('instr.delete_bank', bid=b.bank_id) }}"><button>Delete</button></form></td></tr>{% else %}<tr><td colspan="3">No banks yet.</td></tr>{% endfor %}</table>
+<form method="post" action="{{ url_for('instr.add_bank') }}" class="row"><input name="name" placeholder="New bank name"><button>Create bank</button></form>
+<h2>Questions ({{ total }})</h2>
+<form method="get" class="row"><input name="q" placeholder="Keyword" value="{{ args.get('q','') }}"><input name="tag" placeholder="Tag" value="{{ args.get('tag','') }}">
+<select name="type"><option value="">Any type</option>{% for t in ['SingleChoice','MultipleSelect','TrueFalse','ShortAnswer'] %}<option {{ 'selected' if args.get('type') == t }}>{{ t }}</option>{% endfor %}</select>
+<select name="status"><option value="">Any status</option><option {{ 'selected' if args.get('status') == 'Active' }}>Active</option><option {{ 'selected' if args.get('status') == 'Archived' }}>Archived</option></select>
+<select name="bank_id"><option value="">Any bank</option>{% for b in banks %}<option value="{{ b.bank_id }}" {{ 'selected' if args.get('bank_id') == b.bank_id|string }}>{{ b.name }}</option>{% endfor %}</select><button>Search</button></form>
+<table><tr><th>Type</th><th>Text</th><th>Tags</th><th>Status</th><th></th></tr>
+{% for q in items %}<tr><td>{{ q.type }}</td><td>{{ q.text }}</td><td>{{ q.tags or '' }}</td><td>{{ q.status }}{% if locked[q.question_id] %} (locked){% endif %}</td>
+<td><a href="{{ url_for('instr.edit_question', qid=q.question_id) }}">Edit</a>{% if q.status == 'Active' %}<form method="post" action="{{ url_for('instr.archive_question', qid=q.question_id) }}"><button>Archive</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">No questions match your search.</td></tr>{% endfor %}</table>
+<p>Page {{ page }} of {{ pages }} {% if page > 1 %}<a href="{{ url_for('instr.questions', page=page-1, **args) }}">Previous</a>{% endif %} {% if page < pages %}<a href="{{ url_for('instr.questions', page=page+1, **args) }}">Next</a>{% endif %}</p>
+<h3>New question</h3><form method="post" action="{{ url_for('instr.add_question') }}">{% set qv = {} %}
+<label>Bank <select name="bank_id">{% for b in banks %}<option value="{{ b.bank_id }}">{{ b.name }}</option>{% endfor %}</select></label>{% include "question_fields.html" %}<button>Add question</button></form>{% endblock %}
