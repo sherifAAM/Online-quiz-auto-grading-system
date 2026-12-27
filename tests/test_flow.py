@@ -1,4 +1,5 @@
 import os, sys, unittest
+os.environ["SCHEDULER_ENABLED"] = "0"
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from app import create_app
 from models import db, Question, Result

@@ -1,3 +1,6 @@
 Flask>=3.0
 Flask-SQLAlchemy>=3.1
 PyMySQL>=1.1
+cryptography>=42
+APScheduler>=3.10
+gunicorn>=22
